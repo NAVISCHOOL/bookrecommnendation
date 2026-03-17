@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>책추남TV 구독자 맞춤형 도서 추천</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- 앱 컨테이너 -->
+    <div id="app">
+
+        <!-- 1. 랜딩 페이지 -->
+        <section id="landing-screen" class="screen active">
+            <div class="background-glow"></div>
+            <div class="content">
+                <div class="logo">
+                    <span class="logo-emoji">📚</span>
+                    <h1>책추남TV <span class="text-gradient">구독자 맞춤형 도서 추천</span></h1>
+                </div>
+                
+                <p class="subtitle">세계 최고의 도서 전문가 5인 패널이<br>당신만의 인생 책과 해당 영상을 입체적으로 추천합니다.</p>
+
+                <!-- 전문가 프리뷰 -->
+                <div class="expert-preview-container">
+                    <div class="expert-mini-card" style="--color: #7C3AED">
+                        <span class="avatar">🧘‍♂️</span>
+                        <div class="info">
+                            <h4>Dr. 마음</h4>
+                            <p>심리·치유</p>
+                        </div>
+                    </div>
+                    <div class="expert-mini-card" style="--color: #2563EB">
+                        <span class="avatar">💪</span>
+                        <div class="info">
+                            <h4>Coach 성장</h4>
+                            <p>자기계발·행동</p>
+                        </div>
+                    </div>
+                    <div class="expert-mini-card" style="--color: #059669">
+                        <span class="avatar">🔬</span>
+                        <div class="info">
+                            <h4>Dr. 리서치</h4>
+                            <p>과학·건강</p>
+                        </div>
+                    </div>
+                    <div class="expert-mini-card" style="--color: #DB2777">
+                        <span class="avatar">📖</span>
+                        <div class="info">
+                            <h4>Prof. 인문</h4>
+                            <p>철학·영성</p>
+                        </div>
+                    </div>
+                    <div class="expert-mini-card" style="--color: #D97706">
+                        <span class="avatar">💰</span>
+                        <div class="info">
+                            <h4>Mr. 전략</h4>
+                            <p>경제·성공</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-container">
+                    <button id="btn-start" class="btn btn-primary btn-glow">
+                        나만의 맞춤 책 찾기 <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button id="btn-settings" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-key"></i> Claude API 설정
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 설문 페이지 -->
+        <section id="survey-screen" class="screen">
+            <div class="survey-header">
+                <button id="btn-prev-step" class="btn-icon"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="progress-container">
+                    <div id="progress-bar" style="width: 0%"></div>
+                </div>
+                <div id="step-indicator">1 / 5</div>
+            </div>
+
+            <div id="survey-content" class="survey-content">
+                <!-- Javascript에서 렌더링됨 -->
+            </div>
+
+            <div class="survey-footer">
+                <button id="btn-next-step" class="btn btn-primary" disabled>다음 단계 <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </section>
+
+        <!-- 3. 분석 중 페이지 -->
+        <section id="analyzing-screen" class="screen">
+            <div class="analyzing-container">
+                <div class="loader-container">
+                    <div class="radar-loader">
+                        <div class="circle"></div>
+                        <div class="circle"></div>
+                        <div class="circle"></div>
+                        <span class="logo-emoji">🤖</span>
+                    </div>
+                </div>
+                <h2>전문가 패널이 분석 중입니다...</h2>
+                <div id="loading-status" class="loading-status">
+                    <div class="status-item active">구독자 프로파일 분석 중...</div>
+                    <div class="status-item">책추남TV 도서 데이터베이스 검색 중...</div>
+                    <div class="status-item">전문가 의견 수렴 중... (AI 분석)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 결과 페이지 -->
+        <section id="result-screen" class="screen">
+            <!-- 요약 헤더 -->
+            <div class="result-header">
+                <div class="user-profile-badge">
+                    <span id="user-type-emoji">🧭</span>
+                    <div class="user-type-text">
+                        <p>당신의 독서 성향</p>
+                        <h2 id="user-type-name">탐구하는 치유자</h2>
+                    </div>
+                </div>
+                <button id="btn-restart" class="btn btn-outline btn-sm"><i class="fa-solid fa-rotate-left"></i> 다시하기</button>
+            </div>
+
+            <!-- 핵심 탭 메뉴 -->
+            <div class="tab-menu">
+                <button class="tab-btn active" data-target="tab-panel"><i class="fa-solid fa-users"></i> 전문가 패널 의견</button>
+                <button class="tab-btn" data-target="tab-videos"><i class="fa-brands fa-youtube"></i> 영상 큐레이션</button>
+                <button class="tab-btn" data-target="tab-roadmap"><i class="fa-solid fa-route"></i> 독서 로드맵</button>
+            </div>
+
+            <div class="result-body">
+                <!-- 탭 1: 전문가 패널 의견 -->
+                <div id="tab-panel" class="tab-content active">
+                    <!-- TOP 3 추천 도서 -->
+                    <div class="section-title">
+                        <h3>🏆 패널 선정 TOP 3 필독서</h3>
+                    </div>
+                    <div id="top-recommendations" class="top-books-grid">
+                        <!-- Javascript에서 렌더링됨 -->
+                    </div>
+
+                    <!-- 전문가 개별 코멘트 -->
+                    <div class="section-title mt-lg">
+                        <h3>💬 전문가별 분석 코멘트</h3>
+                    </div>
+                    <div id="expert-comments" class="expert-comments-list">
+                        <!-- Javascript에서 렌더링됨 -->
+                    </div>
+
+                    <!-- 전문가 토론 뷰 -->
+                    <div class="section-title mt-lg">
+                        <h3>🗣️ 전문가 토론 엿보기</h3>
+                    </div>
+                    <div id="debate-container" class="debate-container">
+                        <!-- Javascript에서 렌더링됨 -->
+                    </div>
+                </div>
+
+                <!-- 탭 2: 영상 큐레이션 -->
+                <div id="tab-videos" class="tab-content">
+                    <div class="section-title">
+                        <h3>🎬 추천 도서 관련 책추남TV 영상</h3>
+                        <p>추천 도서의 핵심 인사이트를 영상으로 먼저 만나보세요.</p>
+                    </div>
+                    <div id="video-grid" class="video-grid">
+                        <!-- Javascript에서 렌더링됨 -->
+                    </div>
+                </div>
+
+                <!-- 탭 3: 독서 로드맵 -->
+                <div id="tab-roadmap" class="tab-content">
+                    <div class="section-title">
+                        <h3>🗺️ 맞춤 독서 로드맵 타임라인</h3>
+                        <p>어떤 순서로 읽으면 좋을지 전문가들이 제안하는 경로입니다.</p>
+                    </div>
+                    <div id="roadmap-timeline" class="roadmap-timeline">
+                        <!-- Javascript에서 렌더링됨 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 모달: API 설정 -->
+        <div id="modal-settings" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-key"></i> Claude API 설정</h3>
+                    <button class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="desc">
+                        본 앱은 <strong>Anthropic Claude API</strong>를 사용하여 다중 전문가를 시뮬레이션합니다.
+                        키가 없어도 기본 알고리즘(Local)으로 추천은 동작하나, 전문가 간의 입체적인 통찰은 제한됩니다.
+                    </p>
+                    <div class="form-group">
+                        <label for="api-key">Anthropic Claude API Key</label>
+                        <input type="password" id="api-key" placeholder="sk-ant-api03-..." class="form-control">
+                        <p class="help-text">키는 당신의 브라우저 <code>localStorage</code>에만 저장되며, 어디로도 전송되지 않습니다.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-save-key" class="btn btn-primary">저장하기</button>
+                    <button class="btn btn-outline btn-close">닫기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모달: 책 상세 보기 -->
+        <div id="modal-book-detail" class="modal">
+            <div class="modal-content modal-lg">
+                <div class="modal-header">
+                    <h3>📖 책 상세 정보</h3>
+                    <button class="btn-close">&times;</button>
+                </div>
+                <div id="modal-book-body" class="modal-body">
+                    <!-- Javascript에서 렌더링됨 -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 스크립트 로드 (순서 중요: 의존성 순) -->
+    <script src="js/data.js"></script>
+    <script src="js/survey.js"></script>
+    <script src="js/recommender.js"></script>
+    <script src="js/expert-panel.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
