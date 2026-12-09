@@ -892,3 +892,34 @@ body {
     .tab-menu { flex-wrap: wrap; border-radius: 12px; }
     .tab-btn { flex-basis: 45%; }
 }
+
+/* 🏷️ 동작 모드 안내 (오프라인 추천 모드 / AI 전문가 패널) */
+.mode-notice {
+    display: inline-block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    word-break: keep-all;
+    max-width: 640px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+#landing-screen .mode-notice {
+    margin: -2rem auto 2rem;
+}
+
+#result-screen > .mode-notice {
+    margin-bottom: 1.25rem;
+}
+
+.mode-notice.is-ai {
+    color: #C4B5FD;
+    border-color: var(--border-hover);
+}
+
+.mode-notice[hidden] {
+    display: none;
+}

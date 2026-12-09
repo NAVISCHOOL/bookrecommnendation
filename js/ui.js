@@ -50,7 +50,11 @@ class UIManager {
   }
 
   // 🎯 결과 화면 렌더링 (전체)
-  renderResults(resultData, profile, recommendationList, isFallback = false) {
+  // mode: 'offline' = 오프라인 추천 모드, 'ai' = 서버 프록시를 통한 AI 패널 분석
+  renderResults(resultData, profile, recommendationList, mode = 'offline') {
+    // 0. 동작 모드 안내(오프라인/AI)
+    this.renderModeNotice(mode);
+
     // 1. 헤더 업데이트
     document.getElementById('user-type-emoji').textContent = resultData.userTypeEmoji || "🧭";
     document.getElementById('user-type-name').textContent = resultData.userTypeName || "탐구하는 치유자";
@@ -69,6 +73,20 @@ class UIManager {
 
     // 6. 영상 큐레이션 렌더링 (TOP 3 + 추가 도서)
     this.renderVideos(resultData.top3);
+  }
+
+  // 동작 모드 안내 — 같은 문구를 랜딩과 결과 화면 두 곳에 보여 준다
+  renderModeNotice(mode = 'offline') {
+    const isAi = mode === 'ai';
+    const text = isAi
+      ? (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.aiNotice ? APP_CONFIG.aiNotice : '5인 전문가 AI 패널이 분석한 결과입니다.')
+      : (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.offlineNotice ? APP_CONFIG.offlineNotice : '오프라인 추천 모드로 동작 중입니다.');
+
+    document.querySelectorAll('[data-mode-notice]').forEach(el => {
+      el.textContent = text;
+      el.classList.toggle('is-ai', isAi);
+      el.hidden = false;
+    });
   }
 
   renderTop3(top3) {

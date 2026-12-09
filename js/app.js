@@ -14,12 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderStep();
     });
 
-    document.getElementById('btn-settings').addEventListener('click', () => {
-        ui.openModal('modal-settings');
-        // 기존 키 로드
-        document.getElementById('api-key').value = expertPanel.apiKey || '';
-    });
-
     document.querySelectorAll('.btn-close').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const modal = e.target.closest('.modal');
@@ -27,12 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.getElementById('btn-save-key').addEventListener('click', () => {
-        const key = document.getElementById('api-key').value.trim();
-        expertPanel.setApiKey(key);
-        alert('API 키가 저장되었습니다.');
-        ui.closeModal('modal-settings');
-    });
+    // 동작 모드 안내 (오프라인 추천 / AI 패널)
+    ui.renderModeNotice(expertPanel.isOnlineMode() ? 'ai' : 'offline');
 
     document.getElementById('btn-prev-step').addEventListener('click', () => {
         if (survey.prevStep()) {
@@ -149,75 +139,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             let resultData;
+            let mode = 'offline';
 
-            if (expertPanel.hasApiKey()) {
-                // API 사용 시도
-                console.log("Using Claude API for analysis...");
-                resultData = await expertPanel.analyzeWithSuperClaude(profile, candidateBooks);
+            if (expertPanel.isOnlineMode()) {
+                // 서버 프록시를 통한 AI 분석 (키는 서버에만 있다)
+                console.log("AI 전문가 패널 분석 요청 중...");
+                resultData = await expertPanel.analyze(profile, candidateBooks);
+                mode = 'ai';
             } else {
-                // Fallback: 로컬 추천 알고리즘 결과 조립
-                console.log("Using Local Algorithm (Fallback)...");
-                resultData = generateLocalResultData(candidateBooks, profile);
+                // 오프라인 추천 모드 (키·서버·비용 0원)
+                console.log("오프라인 추천 모드로 결과를 만듭니다.");
+                resultData = buildOfflineResult(candidateBooks, profile, recommender);
             }
 
             // 분석 완료 후 렌더링
             setTimeout(() => {
                 clearInterval(statusInterval);
-                ui.renderResults(resultData, profile, candidateBooks, !expertPanel.hasApiKey());
+                ui.renderResults(resultData, profile, candidateBooks, mode);
                 ui.showScreen('result-screen');
             }, 3000); // 로딩 시각적 효과를 위해 최소 3초 지연
 
         } catch (error) {
             console.error("Analysis Failed:", error);
-            alert("분석 중 오류가 발생했습니다. 로컬 추천 모드로 전환합니다.");
-            const fallbackData = generateLocalResultData(candidateBooks, profile);
-            ui.renderResults(fallbackData, profile, candidateBooks, true);
-            ui.showScreen('result-screen');
+            // AI 분석이 실패해도 추천은 나온다 — 오프라인 모드로 되돌아간다.
+            const fallbackData = buildOfflineResult(candidateBooks, profile, recommender);
+            setTimeout(() => {
+                clearInterval(statusInterval);
+                ui.renderResults(fallbackData, profile, candidateBooks, 'offline');
+                ui.showScreen('result-screen');
+            }, 3000);
         }
     }
 
-    // 로컬 결과 데이터 조립 도우미 (API 없을 때용)
-    function generateLocalResultData(candidateBooks, profile) {
-        const top3 = candidateBooks.slice(0, 3).map((c, i) => ({
-            bookId: c.book.id,
-            rank: i + 1,
-            consensusReason: `${c.book.title}은 당신의 [${profile.emotion}] 상태를 극복하고 [${profile.changeDesire}]를 달성하는 데 가장 이상적인 균형을 제공합니다.`
-        }));
-
-        const expertOpinions = {};
-        const debate = [];
-        
-        // 각 전문가용 fallback 코멘트 생성 (recommender 에 있음)
-        ['mind', 'growth', 'research', 'humanities', 'strategy'].forEach(expertId => {
-            const firstBook = candidateBooks[0].book; // 1위 책 활용
-            const secondBook = candidateBooks[1].book;
-            
-            const opinion = {
-                diagnosis: `당신은 ${profile.lifeStage}단계에서 ${profile.emotion}에 직면해 있습니다.`,
-                recommendation: `${firstBook.title}`,
-                reason: recommender.getFallbackComment(expertId, firstBook, profile)
-            };
-            expertOpinions[expertId] = opinion;
-
-            debate.push({
-                expertId: expertId,
-                message: `${expertId === 'mind' ? '내면의 평화' : '실천적 변화'} 관점에서 볼 때, ${firstBook.title}과 ${secondBook.title}의 조화가 이상적이라고 생각합니다.`
-            });
-        });
-
-        const roadmap = [
-          { title: "1단계: 중심 잡기", desc: `먼저 「${candidateBooks[0].book.title}」을 통해 내면의 안정을 회복하세요.` },
-          { title: "2단계: 실천과 습관", desc: `이후 「${candidateBooks[1].book.title}」으로 구체적인 실행 방안을 설계하세요.` },
-          { title: "3단계: 확장", desc: `꾸준한 성장을 위해 「${candidateBooks[2].book.title}」으로 넘어가며 균형을 잡으세요.` }
-        ];
-
-        return {
-            userTypeName: "지속 가능한 성장가",
-            userTypeEmoji: "🌱",
-            top3: top3,
-            expertOpinions: expertOpinions,
-            debate: debate,
-            roadmap: roadmap
-        };
-    }
+    // 오프라인 결과 조립은 js/offline-engine.js 의 buildOfflineResult() 가 맡는다.
 });
